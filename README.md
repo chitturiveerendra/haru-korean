@@ -2,7 +2,11 @@
 
 The complete Korean learning app, ready for free static website hosting.
 
-It includes 180 chapters across Levels 1A through 6B, seven Hangul foundation chapters, fifteen activity types, English grammar explanations, vocabulary reviews, chapter quizzes, level checks, listening, self checked speaking, writing drafts, and local progress tracking.
+It includes 120 original thematic units across Levels 1A through 6B, seven Hangul foundation chapters, 2,948 vocabulary entries across units, 215 grammar and sentence pattern focuses, and 1,175 lessons. Unit sizes vary with vocabulary groups and grammar needs. Each unit has connected reading, conversation, listening, speaking, writing, and review. Reviews after pairs of units combine both themes. All written course content is cached for offline use. Audio requires a Korean voice marked as local by the browser.
+
+The course follows official King Sejong Institute topic outlines, with the supplied English edition of Sejong Korean 3B informing the practical unit structure. Examples, readings, dialogues, exercises, and explanations are original Haru material. Reference pages, images, audio, and answer keys are not distributed. Sources and the scope of alignment are visible inside All levels and Settings. Beginner A/B bands are Haru arrangements, not a claim of exact official chapter equivalence.
+
+Earlier progress identifiers, saved words, writing, XP, and study history remain supported. New course progress, drafts, and review cards use a bounded book field in the existing browser backup. No learner accounts or remote scoring services were added.
 
 ## Publish on GitHub Pages
 

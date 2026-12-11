@@ -63,6 +63,25 @@ function sanitizeHaruState(raw,strict=false){
  if([.65,.8,1].includes(raw.audioRate))clean.audioRate=raw.audioRate;
  if(raw.courseEdition===4)clean.courseEdition=4;
  clean.srsImportDone=raw.srsImportDone===true;
+ if(typeof HARU_BOOK!=='undefined')clean.book=sanitizeHaruBook(raw.book,strict);
+ return clean;
+}
+function sanitizeHaruBook(raw,strict=false){
+ const clean={positions:{},done:{},notes:{},cards:{}};
+ if(raw===undefined)return clean;
+ const ok=(v,m)=>{if(!v&&strict)throw Error(m);return v};
+ if(!ok(haruRecord(raw),'Invalid course progress'))return clean;
+ const units=new Map(HARU_BOOK.units.map(u=>[u.id,u]));
+ if(raw.positions!==undefined&&ok(haruRecord(raw.positions),'Invalid unit positions'))for(const[l,n]of Object.entries(raw.positions))if(ok(HARU_BOOK.levels.includes(l)&&haruCount(n,9),'Invalid unit position'))clean.positions[l]=n;
+ if(raw.done!==undefined&&ok(haruRecord(raw.done)&&Object.keys(raw.done).length<=120,'Invalid unit completions'))for(const[id,done]of Object.entries(raw.done)){
+  const u=units.get(id);if(ok(u&&Array.isArray(done)&&done.length<=u.lessons.length&&done.every(k=>u.lessons.some(l=>l.key===k)),'Invalid lesson completion'))clean.done[id]=[...new Set(done)];
+ }
+ if(raw.notes!==undefined&&ok(haruRecord(raw.notes)&&Object.keys(raw.notes).length<=240,'Invalid course notebook'))for(const[id,note]of Object.entries(raw.notes))if(ok(units.has(id.replace(/:project$/,''))&&haruText(note,5000),'Invalid course draft'))clean.notes[id]=note;
+ if(raw.cards!==undefined&&ok(haruRecord(raw.cards)&&Object.keys(raw.cards).length<=3500,'Invalid course cards'))for(const[id,card]of Object.entries(raw.cards)){
+  const match=/^([1-6][AB]\.u\d{2}):(\d{1,2})$/.exec(id),u=match&&units.get(match[1]);
+  const valid=u&&Number(match[2])<u.words&&haruRecord(card)&&haruCount(card.stage,5)&&Number.isFinite(card.due)&&card.due>=0&&card.due<=8640000000000000;
+  if(ok(valid,'Invalid course review card'))clean.cards[id]={stage:card.stage,due:card.due};
+ }
  return clean;
 }
 function readHaruState(){
@@ -76,6 +95,15 @@ function persistHaruState(){
 function haruActionIndex(el){const n=Number(el.dataset.index);return Number.isSafeInteger(n)&&n>=0&&n<=5000?n:null}
 function haruCurrentStep(){return typeof session!=='undefined'&&session?.steps?.[session.i]}
 const HARU_UI_ACTIONS=Object.freeze({
+ 'book-open':el=>bookOpen(el.dataset.unit),
+ 'book-lesson':el=>bookStart(el.dataset.unit,el.dataset.lesson),
+ 'book-next':()=>bookNext(), 'book-prev':()=>bookPrev(), 'book-close':()=>bookClose(),
+ 'book-speak':el=>bookSpeak(el.dataset.value), 'book-save':el=>bookSaveCard(el.dataset.card),
+ 'book-answer':el=>{const i=haruActionIndex(el);if(i!==null)bookAnswer(i)},
+ 'book-check':()=>bookCheck(), 'book-reveal':()=>bookReveal(),
+ 'book-grade':el=>{if(['again','remembered'].includes(el.dataset.value))bookGrade(el.dataset.value)},
+ 'book-review':el=>bookReview(el.dataset.value), 'book-remove':el=>bookRemoveCard(el.dataset.card),
+ 'book-legacy':()=>bookLegacyReview(),
  start:el=>{const type=el.dataset.value;if(HARU_ACTIVITIES.has(type)||['review','due','mistake','checkpoint'].includes(type))start(type)},
  nav:el=>{if(['learn','courses','explore','review','progress','settings'].includes(el.dataset.value))navTo(el.dataset.value)},
  setLevel:el=>{if(HARU_LEVELS.has(el.dataset.value))setLevel(el.dataset.value)},
@@ -123,6 +151,10 @@ function runHaruAction(el){
 function haruChange(el){
  const value=el.value;
  switch(el.dataset.change){
+  case'book-unit':bookOpen(value);break;
+  case'book-level':if(HARU_LEVELS.has(value))setLevel(value);break;
+  case'book-search-level':bookSearchLevel=value;bookSearchResults();break;
+  case'book-search-type':bookSearchType=value;bookSearchResults();break;
   case'level':if(HARU_LEVELS.has(value))setLevel(value);break;
   case'chapter':{const n=Number(value);if(Number.isSafeInteger(n)&&n>=0&&chapterLibrary[state.level]?.[n])changeChapter(n);break}
   case'practice':if(value==='all'||HARU_ACTIVITIES.has(value))changePractice(value);break;
@@ -136,7 +168,7 @@ function haruChange(el){
 if(typeof document!=='undefined'&&typeof document.addEventListener==='function'){
  document.addEventListener('click',event=>{const el=event.target?.closest?.('[data-action]');if(el&&!el.disabled)runHaruAction(el)});
  document.addEventListener('change',event=>{const el=event.target;if(el?.dataset?.change)haruChange(el)});
- document.addEventListener('input',event=>{const el=event.target;if(el?.dataset?.input==='search'){exploreQuery=el.value.slice(0,200);updateSearch()}else if(el?.dataset?.input==='writing'&&session)saveDraft(el.value)});
+ document.addEventListener('input',event=>{const el=event.target;if(el?.dataset?.input==='book-search'){bookSearchQuery=el.value.slice(0,200);bookSearchResults()}else if(el?.dataset?.input==='book-note'){bookSaveNote(el.value)}else if(el?.dataset?.input==='search'){exploreQuery=el.value.slice(0,200);updateSearch()}else if(el?.dataset?.input==='writing'&&session)saveDraft(el.value)});
  document.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.target?.dataset?.enter==='typed'){event.preventDefault();HARU_UI_ACTIONS.checkTyped()}});
  /* Meta CSP cannot provide frame-ancestors on this static host. This UI guard is additional protection. */
  document.addEventListener('DOMContentLoaded',()=>{if(window.top!==window.self){const p=document.createElement('p');p.textContent='Open Haru Korean directly in your browser to study. Embedded copies are disabled for privacy.';document.body.replaceChildren(p)}});
