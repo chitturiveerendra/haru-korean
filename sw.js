@@ -1,6 +1,6 @@
 /* Only the public application shell and original lessons are cached. Progress stays in localStorage. */
-const CACHE='haru-core-standalone-1';
-const ASSETS=['./','./index.html','./style.css','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
+const CACHE='haru-core-standalone-2';
+const ASSETS=['./','./index.html','./style.css','./security.js','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -15,6 +15,8 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
    return[request,response];
   }));
   await Promise.all(downloads.map(([request,response])=>cache.put(request,response)));
+  /* Apply the complete security update together after every app asset is cached. */
+  await self.skipWaiting();
  }catch(error){await caches.delete(CACHE);throw error}
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('haru-core-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
