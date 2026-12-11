@@ -95,6 +95,7 @@ function persistHaruState(){
 function haruActionIndex(el){const n=Number(el.dataset.index);return Number.isSafeInteger(n)&&n>=0&&n<=5000?n:null}
 function haruCurrentStep(){return typeof session!=='undefined'&&session?.steps?.[session.i]}
 const HARU_UI_ACTIONS=Object.freeze({
+ 'audio-check':()=>checkHaruAudio(), 'audio-browser':()=>useHaruBrowserVoice(), 'audio-stop':()=>stopHaruAudio(false),
  'book-open':el=>bookOpen(el.dataset.unit),
  'book-lesson':el=>bookStart(el.dataset.unit,el.dataset.lesson),
  'book-next':()=>bookNext(), 'book-prev':()=>bookPrev(), 'book-close':()=>bookClose(),
@@ -151,6 +152,8 @@ function runHaruAction(el){
 function haruChange(el){
  const value=el.value;
  switch(el.dataset.change){
+  case'audio-mode':if(['local','browser'].includes(value))setHaruAudioMode(value);break;
+  case'audio-voice':if(typeof value==='string'&&value.length<=300)setHaruAudioVoice(value);break;
   case'book-unit':bookOpen(value);break;
   case'book-level':if(HARU_LEVELS.has(value))setLevel(value);break;
   case'book-search-level':bookSearchLevel=value;bookSearchResults();break;
