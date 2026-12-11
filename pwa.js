@@ -1,5 +1,7 @@
 /* Standalone install and offline support. No external account is needed. */
 let deferredInstall=null,haruRegistration=null,offlineReady=false,installBusy=false,offlineError='';
+const HARU_OFFLINE_CACHE='haru-core-standalone-4';
+const HARU_OFFLINE_ASSETS=['./','./index.html','./style.css','./book.css','./book-data.js','./book-app.js','./security-v6.js','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;updateInstallUI()});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;updateInstallUI();notifyApp('Haru is installed. Look for its icon on your device.')});
@@ -82,15 +84,28 @@ async function checkOffline(){
  if(!haruRegistration){if(el)el.textContent='Offline download is still preparing. Stay connected and check again in a moment.';return false}
  try{
   const names=await caches.keys();offlineReady=false;
-  for(const name of names.filter(n=>n.startsWith('haru-core-'))){const cache=await caches.open(name);if(await cache.match(new URL('index.html',location.href).href)){offlineReady=true;break}}
+  if(names.includes(HARU_OFFLINE_CACHE)){
+   const cache=await caches.open(HARU_OFFLINE_CACHE);
+   const assets=await Promise.all(HARU_OFFLINE_ASSETS.map(path=>cache.match(new URL(path,location.href).href)));
+   offlineReady=assets.every(Boolean);
+  }
   if(el)el.textContent=offlineReady?'Offline lessons are ready on this device. Saved progress remains in this browser.':'Preparing the lesson download. Keep this page open while connected, then check again.';
   updateInstallUI();return offlineReady;
  }catch{if(el)el.textContent='This browser could not confirm offline storage. You can still study while connected.';return false}
 }
 function showUpdate(){const b=document.querySelector('#update-app');if(b)b.hidden=false}
-async function applyUpdate(){if(session){notifyApp('Finish or close your current lesson, then update Haru.');return}if(haruRegistration?.waiting)haruRegistration.waiting.postMessage({type:'SKIP_WAITING'})}
-let controllerChanged=false;
-navigator.serviceWorker?.addEventListener('controllerchange',()=>{if(controllerChanged)return;controllerChanged=true;location.reload()});
+function haruLessonActive(){return Boolean(typeof session!=='undefined'&&session||typeof bookSession!=='undefined'&&bookSession)}
+let controllerChanged=false,pendingHaruReload=false;
+async function applyUpdate(){
+ if(haruLessonActive()){notifyApp('Finish or close your current lesson, then update Haru.');return}
+ if(pendingHaruReload){location.reload();return}
+ if(haruRegistration?.waiting)haruRegistration.waiting.postMessage({type:'SKIP_WAITING'});
+}
+navigator.serviceWorker?.addEventListener('controllerchange',()=>{
+ if(controllerChanged)return;controllerChanged=true;
+ if(haruLessonActive()){pendingHaruReload=true;showUpdate();notifyApp('An update is ready. Finish or close this lesson, then tap Update available.');return}
+ location.reload();
+});
 window.addEventListener('online',updateInstallUI);window.addEventListener('offline',updateInstallUI);
 window.addEventListener('load',async()=>{
  if(!('serviceWorker'in navigator)){offlineError='Offline access is unavailable in this browser. Online lessons still work.';updateInstallUI();return}

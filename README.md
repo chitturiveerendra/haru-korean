@@ -2,7 +2,7 @@
 
 The complete Korean learning app, ready for free static website hosting.
 
-It includes 120 original thematic units across Levels 1A through 6B, seven Hangul foundation chapters, 2,948 vocabulary entries across units, 215 grammar and sentence pattern focuses, and 1,175 lessons. Unit sizes vary with vocabulary groups and grammar needs. Each unit has connected reading, conversation, listening, speaking, writing, and review. Reviews after pairs of units combine both themes. All written course content is cached for offline use. Audio requires a Korean voice marked as local by the browser.
+It includes 120 original thematic units across Levels 1A through 6B, seven Hangul foundation chapters, 2,968 vocabulary entries across units, 216 grammar and sentence pattern focuses, and 1,178 lessons. Unit sizes vary with vocabulary groups and grammar needs. Each unit has connected reading, conversation, listening, speaking, writing, and review. Reviews after pairs of units combine both themes. All written course content is cached for offline use. Audio requires a Korean voice marked as local by the browser.
 
 The course follows official King Sejong Institute topic outlines, with the supplied English edition of Sejong Korean 3B informing the practical unit structure. Examples, readings, dialogues, exercises, and explanations are original Haru material. Reference pages, images, audio, and answer keys are not distributed. Sources and the scope of alignment are visible inside All levels and Settings. Beginner A/B bands are Haru arrangements, not a claim of exact official chapter equivalence.
 
@@ -42,8 +42,10 @@ No package installation or build is required. With Node.js installed, run:
 npm run check
 ```
 
-Checks cover the original activities, spaced reviews, mistake recovery, curriculum integrity, level checks, offline fallback, authentication boundaries, installation diagnostics, icon dimensions, hosting paths, learner names, and importing earlier progress.
+The published check command validates JavaScript syntax. Development validation also covered every course lesson path, language regressions, saved card compatibility, spaced reviews, backups, offline fallback, authentication boundaries, installation diagnostics, icons, hosting paths, and profiles. Development test fixtures are separate from the public static release.
 
 ## Notes for future updates
 
 Keep the app files and `icons` directory together. Change the service worker cache version when you update an app file. Keep the manifest app ID stable on the same host. This package contains original companion material and does not certify official textbook or TOPIK equivalence.
+
+The current offline worker keeps the page and scripts from one complete release together. Offline readiness checks every required asset in the current release. An update arriving during a lesson waits for the learner to finish or close it before reloading. The security entry script has a versioned filename to avoid earlier caches serving an incompatible guard.

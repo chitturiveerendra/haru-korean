@@ -1,6 +1,6 @@
 /* Only the public application shell and original lessons are cached. Progress stays in localStorage. */
-const CACHE='haru-core-standalone-3';
-const ASSETS=['./','./index.html','./style.css','./book.css','./book-data.js','./book-app.js','./security.js','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
+const CACHE='haru-core-standalone-4';
+const ASSETS=['./','./index.html','./style.css','./book.css','./book-data.js','./book-app.js','./security-v6.js','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
  try{
@@ -31,11 +31,14 @@ self.addEventListener('fetch',event=>{
     const response=await fetch(request);
     /* Let the host handle sign in and access errors while online. */
     if(response.ok&&!response.redirected&&/text\/html/.test(response.headers.get('content-type')||'')){
-     const cache=await caches.open(CACHE);await cache.put(new URL('index.html',root).href,response.clone());
+     /* Keep the page and scripts from one complete release together. The next
+        worker installs its own complete bundle before it becomes active. */
+     const cache=await caches.open(CACHE),cached=await cache.match(new URL('index.html',root).href);
+     return cached||response;
     }
     return response;
    }catch{
-    const cached=await caches.match(new URL('index.html',root).href);return cached||Response.error();
+    const cache=await caches.open(CACHE),cached=await cache.match(new URL('index.html',root).href);return cached||Response.error();
    }
   })());return;
  }

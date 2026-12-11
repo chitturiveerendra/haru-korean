@@ -4,6 +4,6 @@
   "private": true,
   "description": "Standalone Korean learning website from 1A through 6B",
   "scripts": {
-    "check": "node tests/activities.test.cjs && node tests/course.test.cjs && node tests/offline.test.cjs && node tests/install.test.cjs && node tests/standalone.test.cjs"
+    "check": "node --check security-v6.js && node --check book-data.js && node --check book-app.js && node --check app.js && node --check pwa.js && node --check sw.js"
   }
 }
