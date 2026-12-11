@@ -1,5 +1,13 @@
 # Haru Korean standalone website
 
+Primary website: https://harukorean.pages.dev/
+
+Production hosting uses Cloudflare Pages Direct Upload. Pushing to GitHub updates the GitHub Pages copy; publish the same current assets separately through the Cloudflare project to update the primary website.
+
+This release is prepared for a free Cloudflare Pages address without the creator’s name. Upload the contents of this folder or its ZIP through Cloudflare Pages Direct Upload, with `index.html` at the deployment root. The package includes explicit manifest types, fresh installation metadata, and response security headers in `_headers`. The code uses relative asset URLs and needs no build step, database, API key, or visitor sign in.
+
+The offline worker downloads canonical HTML addresses directly on pages.dev while preserving the existing cache keys. This avoids Cloudflare’s HTML redirects without relaxing redirect rejection or authentication checks, and keeps the clean privacy URL available offline.
+
 The About page introduces the app and its creator, Veerendra Chitturi. It includes direct LinkedIn, Instagram (@veecee_vc), and email links, lesson correction and feedback email drafts, help with offline use and audio, course references, and release information. Public contact links load only when clicked; no social embeds, remote fonts, or trackers are added. A standalone privacy policy is available at `privacy.html` and is cached with the app.
 
 The complete Korean learning app, ready for free static website hosting.

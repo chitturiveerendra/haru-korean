@@ -1,6 +1,6 @@
 /* Standalone install and offline support. No external account is needed. */
 let deferredInstall=null,haruRegistration=null,offlineReady=false,installBusy=false,offlineError='';
-const HARU_OFFLINE_CACHE='haru-core-standalone-6';
+const HARU_OFFLINE_CACHE='haru-core-standalone-7';
 const HARU_OFFLINE_ASSETS=['./','./index.html','./style.css','./book.css','./book-data.js','./book-app.js','./audio.js','./about.js','./privacy.html','./security-v8.js','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;updateInstallUI()});
