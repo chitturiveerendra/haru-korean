@@ -1,0 +1,9 @@
+{
+  "name": "haru-korean-standalone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone Korean learning website from 1A through 6B",
+  "scripts": {
+    "check": "node tests/activities.test.cjs && node tests/course.test.cjs && node tests/offline.test.cjs && node tests/install.test.cjs && node tests/standalone.test.cjs"
+  }
+}

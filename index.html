@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#245b46">
+<meta name="description" content="Learn Korean from 1A through 6B with English explanations, daily practice, word reviews, and an offline learning companion.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Haru Korean">
+<title>Haru Korean • From your first word</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#app">Skip to learning</a>
+<aside>
+<a class="brand" href="#learn" aria-label="Haru Korean home"><span lang="ko">하루</span> <span>haru</span></a>
+<p class="tag">A LITTLE EVERY DAY</p>
+<nav aria-label="Main navigation">
+<button data-tab="learn" class="active"><span aria-hidden="true">◉</span> Learn</button>
+<button data-tab="courses"><span aria-hidden="true">▦</span> All levels</button>
+<button data-tab="review"><span aria-hidden="true">▤</span> Review</button>
+<button data-tab="progress"><span aria-hidden="true">▥</span> Progress</button>
+<button data-tab="settings"><span aria-hidden="true">⚙</span> Settings</button>
+</nav>
+<div class="aside-note"><b lang="ko">작은 시작, 큰 변화</b><p>Small beginnings.<br>Big changes.</p><span>From 1A through 6B.</span></div>
+<button class="aside-install secondary" data-install onclick="installHaru()">Install app</button>
+<div class="profile"><i id="profile-initial">K</i><div><span id="profile-name">Korean learner</span><small>Your daily journey</small></div></div>
+</aside>
+<main>
+<header><span>YOUR EVERYDAY KOREAN COMPANION</span><div><b id="streak"></b> · <span id="xp"></span></div></header>
+<div class="app-status"><span id="offline-state" role="status">Preparing offline access</span><button class="text-link" id="update-app" onclick="applyUpdate()" hidden>Update available</button><button class="text-link mobile-install" data-install onclick="installHaru()">Install app</button></div>
+<div id="app" tabindex="-1"></div>
+<footer>Made for your pace. One <span lang="ko">하루</span> at a time.</footer>
+</main>
+<div id="app-notice" role="status" class="app-notice" hidden></div>
+<dialog id="lesson" aria-label="Korean practice lesson"><div id="lessonBody"></div></dialog>
+<dialog id="install-help" aria-labelledby="install-heading"><div id="install-content"></div></dialog>
+<noscript><p class="panel">Turn on JavaScript to open the interactive Korean lessons.</p></noscript>
+<script src="curriculum.js"></script>
+<script src="expanded-chapters.js"></script>
+<script src="course-ui.js"></script>
+<script src="dialogues.js"></script>
+<script src="activities.js"></script>
+<script src="foundations.js"></script>
+<script src="app.js"></script>
+<script src="beginner.js"></script>
+<script src="experience.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* Only the public application shell and original lessons are cached. Progress stays in localStorage. */
+const CACHE='haru-core-standalone-1';
+const ASSETS=['./','./index.html','./style.css','./curriculum.js','./expanded-chapters.js','./course-ui.js','./dialogues.js','./activities.js','./foundations.js','./app.js','./beginner.js','./experience.js','./pwa.js','./manifest.json','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{
+  const downloads=await Promise.all(ASSETS.map(async path=>{
+   const request=new Request(new URL(path,self.registration.scope),{cache:'reload',credentials:'same-origin'});
+   const response=await fetch(request);
+   if(!response.ok||response.redirected)throw new Error('An app file was unavailable.');
+   const mime=response.headers.get('content-type')||'';
+   if(path.endsWith('.js')&&!/javascript/.test(mime))throw new Error('Unexpected script response.');
+   if(path.endsWith('.html')&&!/text\/html/.test(mime))throw new Error('Unexpected page response.');
+   if((path.endsWith('.json')||path.endsWith('.webmanifest'))&&!/(?:application\/manifest\+json|application\/json)/.test(mime))throw new Error('Unexpected manifest response.');
+   return[request,response];
+  }));
+  await Promise.all(downloads.map(([request,response])=>cache.put(request,response)));
+ }catch(error){await caches.delete(CACHE);throw error}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('haru-core-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
+self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url),root=new URL(self.registration.scope);
+ if(request.method!=='GET'||url.origin!==root.origin)return;
+ const relative=url.pathname.slice(root.pathname.length);
+ if(request.mode==='navigate'&&(relative===''||relative==='index.html')){
+  event.respondWith((async()=>{
+   try{
+    const response=await fetch(request);
+    /* Let the host handle sign in and access errors while online. */
+    if(response.ok&&!response.redirected&&/text\/html/.test(response.headers.get('content-type')||'')){
+     const cache=await caches.open(CACHE);await cache.put(new URL('index.html',root).href,response.clone());
+    }
+    return response;
+   }catch{
+    const cached=await caches.match(new URL('index.html',root).href);return cached||Response.error();
+   }
+  })());return;
+ }
+ if(ASSETS.some(asset=>new URL(asset,root).pathname===url.pathname))event.respondWith((async()=>{const cache=await caches.open(CACHE);return await cache.match(request,{ignoreSearch:true})||fetch(request)})());
+});
