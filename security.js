@@ -106,7 +106,7 @@ const HARU_UI_ACTIONS=Object.freeze({
  'book-review':el=>bookReview(el.dataset.value), 'book-remove':el=>bookRemoveCard(el.dataset.card),
  'book-legacy':()=>bookLegacyReview(),
  start:el=>{const type=el.dataset.value;if(HARU_ACTIVITIES.has(type)||['review','due','mistake','checkpoint'].includes(type))start(type)},
- nav:el=>{if(['learn','courses','explore','review','progress','settings'].includes(el.dataset.value))navTo(el.dataset.value)},
+ nav:el=>{if(['learn','courses','explore','review','progress','settings','about'].includes(el.dataset.value))navTo(el.dataset.value)},
  setLevel:el=>{if(HARU_LEVELS.has(el.dataset.value))setLevel(el.dataset.value)},
  openCourse:el=>{const n=haruActionIndex(el);if(HARU_LEVELS.has(el.dataset.value)&&n!==null&&chapterLibrary[el.dataset.value]?.[n])openCourse(el.dataset.value,n)},
  goChapter:el=>{const n=haruActionIndex(el);if(n!==null&&chapterLibrary[state.level]?.[n])goChapter(n)},

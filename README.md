@@ -1,5 +1,7 @@
 # Haru Korean standalone website
 
+The About page introduces the app and its creator, Veerendra Chitturi. It includes direct LinkedIn, Instagram (@veecee_vc), and email links, lesson correction and feedback email drafts, help with offline use and audio, course references, and release information. Public contact links load only when clicked; no social embeds, remote fonts, or trackers are added. A standalone privacy policy is available at `privacy.html` and is cached with the app.
+
 The complete Korean learning app, ready for free static website hosting.
 
 It includes 120 original thematic units across Levels 1A through 6B, seven Hangul foundation chapters, 2,968 vocabulary entries across units, 216 grammar and sentence pattern focuses, and 1,178 lessons. Unit sizes vary with vocabulary groups and grammar needs. Each unit has connected reading, conversation, listening, speaking, writing, and review. Reviews after pairs of units combine both themes. All written course content is cached for offline use. Audio uses device Korean voices by default. An optional browser Korean voice can be enabled explicitly on each device and may process selected text through the speech provider online. Offline audio requires downloaded Korean voice data. Writing drafts are never read aloud by Haru.

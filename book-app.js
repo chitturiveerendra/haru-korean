@@ -19,6 +19,7 @@ function bookOpen(id){const u=bookUnits.get(id);if(!u)return;state.level=u.level
 function bookHeader(){refreshHeader();document.querySelector('header>span').textContent='YOUR EVERYDAY KOREAN COMPANION'}
 function bookLevelPicker(){return `<div class="book-levels" aria-label="Choose your Korean level">${HARU_BOOK.levels.map(l=>bookButton('book-open',l,`data-unit="${l}.u01" ${state.level===l?'aria-current="step"':''}`,state.level===l)).join('')}</div>`}
 function bookRender(){
+ if(tab==='about'){renderHaruAbout();bookHeader();return}
  if(tab==='settings'){bookClassicRender();const panel=document.createElement('section');panel.className='panel';panel.innerHTML=bookSourcePanel();$('#app').append(panel);const about=[...$('#app').querySelectorAll('h2')].find(x=>x.textContent==='About the course');if(about&&about.nextElementSibling)about.nextElementSibling.textContent=HARU_BOOK.approach;bookHeader();return}
  if(state.level==='Hangul'&&tab==='learn'){bookClassicRender();return}
  if(tab==='learn')bookRenderLearn();else if(tab==='courses')bookRenderCourses();else if(tab==='explore')bookRenderSearch();else if(tab==='review')bookRenderReview();else if(tab==='progress')bookRenderProgress();

@@ -1,9 +1,9 @@
 {
   "name": "haru-korean-standalone",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Standalone Korean learning website from 1A through 6B",
   "scripts": {
-    "check": "node --check security-v7.js && node --check book-data.js && node --check audio.js && node --check book-app.js && node --check app.js && node --check pwa.js && node --check sw.js"
+    "check": "node --check security-v8.js && node --check book-data.js && node --check about.js && node --check audio.js && node --check book-app.js && node --check app.js && node --check pwa.js && node --check sw.js"
   }
 }
